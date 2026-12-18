@@ -1,0 +1,44 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual Lab · Кинематика</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff2ed;color:#142e32;font:16px system-ui}main{max-width:1280px;margin:auto;display:grid;grid-template-columns:1fr minmax(330px,34%);align-items:center;min-height:100dvh}section{position:relative;min-width:0}canvas{width:100%;height:90dvh;touch-action:none;cursor:grab}aside{background:white;border-radius:26px;margin:16px;padding:clamp(16px,2.4vw,36px)}h1{font-size:clamp(28px,3vw,52px);letter-spacing:-.05em;line-height:1.04;margin:16px 0}small,label{font:bold 12px monospace;letter-spacing:1px;color:#456361}p{line-height:1.45;font-size:14px}button,select{background:#e8efeb;color:inherit;border:0;border-radius:9px;padding:12px;font:inherit;max-width:100%}button{cursor:pointer}select,input{width:100%;margin:12px 0;accent-color:#008b72}output{display:block;font:bold 36px monospace;color:#027966}#hint{position:absolute;bottom:2%;left:5%;pointer-events:none}#play{background:#153b3e;color:white}#row{display:flex;flex-wrap:wrap;gap:6px}code{font-size:12px;overflow-wrap:anywhere}#count{color:#057f69}@media(max-width:740px){main{display:block}canvas{height:46dvh}aside{margin:6px 12px}h1{margin:8px 0}p{margin:8px 0}}
+</style>
+<main><section><canvas aria-label="Объёмная схема суставов"></canvas><small id="hint">Вращай схему пальцем или мышью</small></section>
+<aside><small>VISUAL LAB　/　КИНЕМАТИКА</small><h1></h1><p id="count"></p>
+<label for="j">СУСТАВ</label><select id="j"></select><code></code><p id="range"></p><output></output><input id="q" type="range" aria-label="Положение сустава" step="any">
+<div id="row"><button id="play">▶ Движение</button><button id="side">Сбоку</button><button id="reset">Сброс</button></div>
+<p>Оранжевым отмечены выбранная ось и подвижная ветвь. Линии соединяют начала координат звеньев. Внешний корпус и динамика не показаны.</p><small id="source"></small></aside></main>
+<script>
+/*FK*/
+const model=/*MODEL*/, $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),sel=$('#j'),q=$('#q'),btn=$('#play'),joints=model.joints,mov=joints.filter(j=>j.type!=='fixed');
+$('h1').textContent=model.title;$('#count').textContent='Подвижных соединений — '+mov.length;
+$('#source').textContent=model.source||'Источник геометрии • URDF';
+let yaw=.62,pitch=.14,drag,anim=0,vals=Object.create(null),selected,branch,zoom=1;
+const names={knee:'Колено',hip_pitch:'Бедро · сгибание',hip_roll:'Бедро · отведение',hip_yaw:'Бедро · поворот',ankle:'Голеностоп',shoulder_pitch:'Плечо · сгибание',shoulder_roll:'Плечо · отведение',shoulder_yaw:'Плечо · поворот',elbow:'Локоть',torso:'Корпус'};
+mov.forEach(j=>{let key=j.name.replace(/^(left|right)_/,'').replace(/_joint$/,'');sel.add(new Option((j.name.startsWith('left_')?'Л • ':j.name.startsWith('right_')?'П • ':'')+(Object.hasOwn(names,key)?names[key]:key),j.name))});
+let first=mov.find(j=>j.name==='left_knee_joint')||mov[0],rest=solve(model),pts=rest.flatMap(a=>[a.from,a.p]),center=[0,1,2].map(i=>(Math.min(...pts.map(p=>p[i]))+Math.max(...pts.map(p=>p[i])))/2),radius=Math.max(.001,...mov.filter(j=>j.type==="prismatic").map(j=>Math.max(Math.abs(j.lo),Math.abs(j.hi))),...pts.map(p=>Math.hypot(...p.map((x,i)=>x-center[i]))));
+function unit(v){return selected.type==='prismatic'?(v*1000).toFixed(1)+' мм':(v*180/Math.PI).toFixed(1)+'°'}
+function stop(){cancelAnimationFrame(anim);anim=0;btn.textContent='▶ Движение'}
+function choose(){stop();selected=mov.find(j=>j.name===sel.value);branch=new Set([selected.child]);joints.forEach(j=>{if(branch.has(j.parent))branch.add(j.child)});q.min=selected.lo;q.max=selected.hi;q.value=vals[selected.name]??Math.max(selected.lo,Math.min(selected.hi,0));$('code').textContent=selected.name;$('#range').textContent=(selected.type==='continuous'?'Один оборот':'Пределы URDF')+'　'+unit(selected.lo)+' … '+unit(selected.hi);draw()}
+function draw(){
+ const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+ g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+ vals[selected.name]=+q.value;
+ const pose=solve(model,vals);
+ // Fit non-rest poses including prismatic extensions, retaining a stable target.
+ const extent=Math.max(radius,...pose.map(o=>Math.hypot(...o.p.map((x,i)=>x-center[i]))));
+ let k=Math.min(w*.41,h*.41)*zoom/extent,X=Math.cos(yaw),Y=Math.sin(yaw);
+ function project(p){let [x,y,z]=p.map((x,i)=>x-center[i]),t=x*X+y*Y;return [w/2+k*(x*Y-y*X),h*.48-k*(z*Math.cos(pitch)-t*Math.sin(pitch)),t*Math.cos(pitch)+z*Math.sin(pitch)]}
+ function line(a,b,color,l){g.strokeStyle=color;g.lineWidth=l;g.lineCap='round';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+ for(let i=0;i<w;i+=36)for(let y=0;y<h;y+=36){g.fillStyle='#cedad4';g.fillRect(i,y,1.4,1.4)}
+ $('output').textContent=unit(+q.value);
+ const data=pose.map((a,i)=>({...a,j:joints[i],a:project(a.from),b:project(a.p)})),hot=data.find(v=>v.j===selected);
+ const width=Math.max(4,Math.min(14,h*.017));
+ data.sort((a,b)=>a.b[2]-b.b[2]).forEach(({a,b,j})=>{let color=branch.has(j.parent)?'#f26a29':'#24444a';line(a,b,color,width);line([a[0]-1,a[1]],[b[0]-1,b[1]],'#ffffff35',width*.3);g.beginPath();g.arc(b[0],b[1],width*.7,0,7);g.fillStyle=j.type==='fixed'?'#86acac':'#f9fcfa';g.fill();g.strokeStyle=color;g.lineWidth=width*.32;g.stroke()});
+ let axis=s=>project(hot.p.map((x,i)=>x+s*hot.axis[i]*extent*.14));line(axis(-1),axis(1),'#f26a29',3);g.beginPath();g.arc(...hot.b.slice(0,2),width*1.35,0,7);g.strokeStyle='#f26a29';g.lineWidth=3;g.stroke()
+}
+sel.onchange=choose;q.oninput=()=>{stop();draw()};
+btn.onclick=()=>{if(anim)return stop();let start=performance.now(),from=+q.value,to=selected.hi;if(Math.abs(to-from)<Math.abs(selected.hi-selected.lo)*.001)to=selected.lo;if(matchMedia('(prefers-reduced-motion: reduce)').matches){q.value=to;draw();return}function tick(now){let t=(now-start)/4000;q.value=from+(to-from)*(.5-.5*Math.cos(Math.PI*2*Math.min(t,1)));draw();if(t<1)anim=requestAnimationFrame(tick);else stop()}btn.textContent='Ⅱ Пауза';anim=requestAnimationFrame(tick)};
+$('#reset').onclick=()=>{yaw=.62;pitch=.14;zoom=1;vals=Object.create(null);sel.value=first.name;choose()};$('#side').onclick=()=>{yaw=Math.PI/2;pitch=0;draw()};
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(drag){yaw=drag[2]+(e.clientX-drag[0])*.012;pitch=Math.max(-1.5,Math.min(1.5,drag[3]+(e.clientY-drag[1])*.012));draw()}};c.onpointercancel=c.onpointerup=()=>drag=null;c.onwheel=e=>{e.preventDefault();zoom=Math.min(3,Math.max(.35,zoom*Math.exp(-e.deltaY*.001)));draw()};
+sel.value=first.name;choose();new ResizeObserver(draw).observe(c)
+</script></html>

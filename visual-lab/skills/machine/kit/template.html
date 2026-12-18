@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flywheel · Visual Lab</title>
+<meta name="description" content="A flywheel driven by torque against linear drag. Illustrative parameters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<!-- lab-kit:start -->
+<script type="module" src="../kit/lab-kit.js"></script>
+<!-- lab-kit:end -->
+<script type="module">
+const { THREE, Lab, MAT, GEO, clamp, lerp, approach, fmt, rotorStep } = window.LabKit
+
+// 1. the lab: the one line, the title, the real size
+const lab = new Lab({
+  prompt: 'How does a flywheel respond to torque?',
+  no: 1, title: 'Flywheel', sub: 'illustrative model',
+  size: 1.0,                       // metres, the longest dimension of the real machine
+  view: { az: 35, el: 14, dist: 2.2, target: [0, 0.3, 0] },
+  cut: { a: [0, 0, 1], b: [0, 1, 0] },  // quarter cut toward the viewer and up
+})
+
+// 2. the parts: real dimensions in metres, real materials, closed solids
+const body = lab.mesh(GEO.disc(0.3, 0.2), MAT.steel(), { name: 'Body', pos: [0, 0.1, 0], explode: [0, 0.3, 0], label: 'Body' })
+
+// An off-axis mark makes spin visible even under uniform lighting.
+const mark = lab.mesh(GEO.disc(0.018, 0.003), MAT.steel(), { add: false, pos: [0.225, 0.102, 0] })
+mark.material = mark.material.clone()
+mark.material.color.set(0xdd4f24)
+body.add(mark)
+
+// 3. Illustrative flywheel with constant viscous drag. One state drives both readouts and motion.
+lab.hero({ label: 'Shaft speed', unit: 'rpm', max: 100 })
+const drive = lab.slider({ id: 'drive', label: 'Drive torque', min: 0, max: 5, value: 2, digits: 2, unit: 'N·m' })
+let rotor = { theta: 0, omega: 0 }
+lab.onTick((dt) => {
+  rotor = rotorStep(rotor, dt, { inertia: 0.9, torque: lab.broken ? 0 : drive.value, drag: 0.5 })
+  body.rotation.y = rotor.theta
+  lab.setHero(rotor.omega * 30 / Math.PI, { state: lab.broken ? 'drive disconnected' : 'coupled',
+    sub: `input ${fmt(rotor.power, 1)} W · stored ${fmt(rotor.energy, 1)} J` })
+})
+lab.breakIt({ label: 'Disconnect drive', run: () => {}, reset: () => {} })
+lab.how('Illustrative flywheel. Constant inertia 0.9 kg m², viscous drag 0.5 N m s/rad. Disconnect the drive to see the flywheel coast.', ['J dω/dt = τ − bω', 'P = τω', 'E = Jω²/2'])
+lab.start()
+</script>
+</body>
+</html>

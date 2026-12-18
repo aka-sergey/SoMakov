@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "name": "Sergey S"
+  },
+  "description": "Превращает задачу в сценарий, интерактивный сайт, автономный HTML или ролик. Уточняет цель в чате, проверяет источники, показывает устройство и сборку объектов, движение и разрезы.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "category": "Creativity",
+        "composerIcon": "./assets/icon.png",
+        "defaultPrompt": [
+          "Покажи в 3D, где на линии розлива возникает очередь бутылок.",
+          "Создай интерактивную модель гематоэнцефалического барьера.",
+          "Покажи в разрезе, как работает поршневой насос."
+        ],
+        "developerName": "Sergey S",
+        "displayName": "Visual Lab",
+        "logo": "./assets/icon.png",
+        "longDescription": "Превращает задачу в сценарий, интерактивный сайт, автономный HTML или ролик. Уточняет цель в чате, проверяет источники, показывает устройство и сборку объектов, движение и разрезы.",
+        "shortDescription": "3D, визуализация и видео"
+      }
+    }
+  },
+  "name": "visual-lab",
+  "version": "4.3.0"
+}

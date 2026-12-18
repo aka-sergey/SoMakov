@@ -1,0 +1,38 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Visual Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123638;--quiet:#506864;--line:#c8d3ce;--accent:#bb4620}
+body{margin:0;background:#f7f8f6;color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{isolation:isolate;position:relative;display:grid;grid-template-rows:auto minmax(270px,1fr) auto;min-height:570px;height:100dvh}
+header,footer{max-width:1600px;width:100%;margin:auto;padding:20px 4%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #d6ddd9}
+h1{font-size:clamp(22px,3vw,38px);line-height:1.08;letter-spacing:-.04em;margin:4px 0 0}
+small,#stat{font:600 11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.085em;color:var(--quiet);text-transform:uppercase}
+.dot{display:inline-block;background:var(--accent);width:9px;height:9px;border-radius:50%;margin-right:6px}
+#stat{display:block;letter-spacing:0;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:100px;text-align:right}
+.area{position:relative;min-width:0;background:#f3f4f1}
+canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.zoom{position:absolute;right:4%;bottom:16px;display:grid;gap:5px}.zoom button{font-size:22px;width:44px;padding:5px}
+button{font:inherit;font-size:14px;font-weight:550;min-height:42px;border-radius:9px;background:#fff;color:inherit;border:1px solid var(--line);cursor:pointer;padding:9px 15px}
+button:hover{border-color:var(--accent)}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+button[aria-current="step"],button[aria-pressed="true"]{color:white;background:var(--ink);border-color:var(--ink)}
+button:disabled{opacity:.55;cursor:default;border-color:var(--line)}
+footer{align-items:center;background:#fff;border-top:1px solid #dae1de;display:grid;grid-template-columns:1fr auto;padding-top:16px;gap:13px}
+#caption{display:block;font-size:clamp(17px,2.4vw,25px);letter-spacing:-.025em;overflow-wrap:anywhere;white-space:pre-line;min-height:1.35em}
+#sub{font-size:14px;color:var(--quiet);overflow-wrap:anywhere}
+nav,#shots{display:flex;gap:6px;flex-wrap:wrap}
+#shots{max-width:52%;max-height:92px;overflow:auto}
+#shots button{font:600 14px ui-monospace,Menlo,monospace}
+#play{background:var(--ink);color:white;min-width:101px}
+.time{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+input{flex:1;min-width:30px;accent-color:var(--accent);margin:0;cursor:ew-resize}
+.hint{position:absolute;left:4%;bottom:16px;font-size:12px;color:#425960;pointer-events:none;background:#f3f5efdf;padding:4px}
+#title{overflow-wrap:anywhere}header>div:first-child{flex:1}
+@media(max-width:860px){footer{grid-template-columns:1fr;padding:12px 4% 18px;gap:9px}button{font-size:13px;padding:6px 9px}#play{min-width:70px}header{padding:14px 4%}nav{gap:4px}.hint{font-size:11px;bottom:6px}.zoom{bottom:12px;right:2%}#caption{min-height:2.7em}#sub{display:block;min-height:2.7em}.zoom button{width:37px;min-height:37px}#stat{font-size:12px}#sub{font-size:13px}#shots button{min-width:34px}}
+</style></head>
+<body><main><header><div><small><i class="dot"></i>Visual Lab　/　<span id="mode"></span></small><h1 id="title"></h1></div><div id="shots" role="group" aria-label="Перейти к плану"></div></header>
+<div class="area"><canvas id="v" tabindex="0" aria-label="Обзор модели. Стрелки поворачивают, плюс и минус меняют масштаб."></canvas><div class="hint">Поверните модель или выберите деталь</div><div class="zoom"><button id="plus" aria-label="Приблизить">+</button><button id="minus" aria-label="Отдалить">−</button></div></div>
+<footer><div><strong id="caption"></strong><span id="sub"></span></div><nav><button id="play">▶ Пуск</button><button id="repeat" aria-label="Повторить с начала">↻</button><button id="apart">Разнести</button><button id="slice">Разрез</button><button id="reset">К сценарию</button></nav><div class="time"><input type="range" min="0" max="1000" value="1000" id="seek" aria-label="Положение во времени"><b id="stat"></b></div></footer></main>
+<script>/*VL_INIT*/</script></body></html>

@@ -1,0 +1,26 @@
+---
+name: studio-3d
+description: "Visual Lab Studio 3D. Reference reconstruction, multi-view composition, Blender asset staging, physical materials and camera lighting for products and engineering scenes."
+---
+
+## Visual Lab 4.3 · mandatory handoff
+
+Every new visual assignment, restart or user edit, even one word, starts with Director’s full questionnaire in one message. Ask what the viewer must actually see. Offer camera control or delegation per scene and ask “Использовать Blender?” independently. Without a real reply to this request, return to Director and wait before research, scripts, probes, delegation, spending or production. During handoffs keep the current request ID and answers. Clarify only consequential choices, respect manual directions and proceed without another sign-off once resolved. Stop immediately on pause. Discussion and status alone start no work.
+
+For explanations, have researcher check evidence and mechanism-analyst distinguish cause from observation before staging the camera or producing assets. Announce each actual switch in chat with its purpose. Record what ran and what it established. A planned route proves no execution.
+
+Before detailing a model, render the interaction that carries the explanation at the intended viewing size. If a hidden cause is requested, model the actual change, a supported section, or an explicitly marked proxy. Check the deciding state against an adjacent state with the same reference view. Use a neutral material pass to distinguish geometry changes from reflections. A camera pass over unchanged scenery cannot demonstrate an internal process.
+
+# Studio 3D
+1. Inspect supplied views once. Record silhouette, scale reference, perspective, seams, finish, visible connectors and missing faces. Prefer existing CAD or meshes. Hand precise geometry to cad. Do not call invented surfaces measured. A still montage cannot expose unseen sides.
+2. Use Blender only if selected for this task. Otherwise use a compatible alternative. Work in a fresh scene. For an isolated geometry proof of a trusted GLB in Blender run blender -b --factory-startup --disable-autoexec --python-exit-code 3 --python scripts/studio.py -- MODEL.glb NEW.png. This creates a single square orthographic proof for a self-contained GLB. It cannot verify an animated camera. Never load active content from untrusted files. Use an available alternative only for a no or delegated choice. If Blender was required and fails, explain the blocker. Never silently substitute another engine.
+3. Match camera and outlines in orthogonal and three-quarter views before adding bevels, materials and text. Use edge highlights and contact shadows. Start with one low resolution proof. Compare top, side and base to references. Correct geometry before lighting. Reuse shared geometry and named cameras for web and movie. For film render a few representative frames and measure their times before committing. For realtime route performance to graphics.
+
+## Camera execution
+Use scripts/camera_track.py for a planned Blender camera, following director/references/pipeline.md and Cinematographer. Bind the real scene, stage units, identifiers, origins and shared frame clock. For a perspective track apply orientation, vertical field of view, position and focus as specified. Preserve the exported up vector without applying roll twice. The single-scene adapter requires one coordinate space per run. Use aligned scenes for changes of scale, inspect the handoff and never silently drop extra spaces. Verify the world transform in Blender and compare rendered frames on both sides of each decisive event. A camera lock must preserve framing, scale and landmarks. Check moving shots for clipping, occlusion and misleading parallax. Reframe portrait and landscape independently.
+
+## Geometry proof
+Reuse the project GLB, keeping its exact revision and pose. Stage scripts/studio.py for this proof. For a low-cost shot test append `--size 256 --samples 3 --view side --frame 36` after the destination. Views are hero, front (from -Y), side (from +X) or top. Use the imported Blender frame clock, checking the action and scene fps. For motion-lab's oversized floor add `--ignore-bounds ground` so it receives shadows without shrinking the subject. Repeat for other confirmed scenery names only. Check the printed radius, actual framing and silhouette at the contact pose. The script reframes each proof independently. For a film use the planned track instead of concatenating independent reframes. It checks for external image and buffer references before import. Keep untrusted files isolated. Reuse proofs only for unchanged asset hash, settings and Blender version.
+
+## Blender evidence
+If selected, use real geometry, materials, simulation, animation, editing or rendering on this project. For a revision of existing footage Blender may do the requested title or composite. A generic cube, --version, import check or unrelated test never counts. Record the version, engine or operation, output path and inspected frame or scene. Keep a proof image or project artifact and a matching run log. Distinguish Blender staging from final rendering and name the actual renderer. For a no, never execute a Blender command.
