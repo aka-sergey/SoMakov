@@ -18,7 +18,7 @@ def case(r='test1'):
                   camera_plan=dict(question='Когда виден зазор?',evidence='Светлая полоса у края',
                      misread='Край просто вышел из резкости',anchors=['edge','stop'],event_offset=1,
                      fallback='Сместить камеру выше',move='Static',intent='contact')))
-    return dict(subject='Контакт',goal='motion',output='video',stage='preview',fps=24,seconds=6,
+    return dict(workflow=dict(request_id=r,choice='skip'),subject='Контакт',goal='motion',output='video',stage='preview',fps=24,seconds=6,
         format='9:16',shots=shots,intake=dict(request_id=r,asked_for=r,answered_for=r,blender='no',
         response='Учебная модель. Без звука. Камера на тебе. Blender нет.',answers=a),
         cinematography=dict(control='auto',base=dict(target=[0,0,.2],pitch=7,yaw=13,span=1,fov=38)))
@@ -124,6 +124,7 @@ class Test42(unittest.TestCase):
         for i in [1,2]:cp(b,i)['transition_in']='continue'
         old=route(b)
         b['intake'].update(request_id='new',asked_for='new',answered_for='new')
+        b['workflow']['request_id']='new'
         cp(b)['move']='Wide'
         self.assertEqual(route(b,old)['refresh'],list('ABC'))
     def test_retime(self):

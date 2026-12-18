@@ -7,6 +7,8 @@ sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'cinematographer/scripts'))
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'mechanism-analyst/scripts'))
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'seecode/scripts'))
+from workflow import decision,baseline
 from analysis_gate import infer,roles,analyze,visual_inputs
 from interview import tailor,followups
 from blocking import Need,Restage,prepare,pixels,useful,choose,CATALOG
@@ -70,12 +72,14 @@ def interview(b,old):
     if not useful(req) or req!=i.get('asked_for') or req!=i.get('answered_for'):
         return stop(['new_interview'],'unanswered_or_stale')
     if not present(i.get('response')):return stop(['response'])
+    if old and old.get('blocked_request_id')==req:
+        return stop(['new_interview'],'reused_request')
     if old and old.get('state')=='ask' and old.get('request_id') and old['request_id']!=req:
         return stop(['new_interview'],'wrong_reply')
     if old and old.get('request_id')==req:
         if old.get('state') in ('plan','preview','final'):
             return stop(['new_interview'],'reused_request')
-        if old.get('state') in ('clarify','develop'):
+        if old.get('state') in ('clarify','develop','offer','diagram'):
             b['discovery']={**old.get('discovery',{}),**b.get('discovery',{})}
             if 'critical_gaps' not in b:b['critical_gaps']=old.get('user_gaps',[])
             prev=old['intake']
@@ -134,6 +138,22 @@ def scene_options(b):
     return result
 
 def route(b,old=None):
+    old=old or {}
+    result=_route(b,old)
+    if result['state']=='ask':
+        closed=old.get('request_id') if old.get('state') in ('plan','preview','final') else old.get('blocked_request_id')
+        if closed:result['blocked_request_id']=closed
+    if (result['state']=='clarify' and result['request_id']==old.get('request_id')
+            and 'workflow' not in result):
+        if old.get('state')=='diagram':
+            result['workflow']=dict(request_id=result['request_id'],choice='show')
+        elif old.get('workflow'):
+            result['workflow']=old['workflow']
+    if result['state'] in ('ask','clarify','offer','diagram','develop') and baseline(old):
+        result['baseline']=baseline(old)
+    return result
+
+def _route(b,old):
     require(isinstance(b,dict),'brief must be an object')
     b=copy.deepcopy(b)
     denied=interview(b,old)
@@ -162,15 +182,23 @@ def route(b,old=None):
         return clarify(d,['Причина не подтверждена. Показать наблюдаемую последовательность или указать источник причины?'])
     if d.get('cause_status')=='illustrative' and not useful(d.get('model_label') or (d['mechanism'].get('label') if isinstance(d.get('mechanism'),dict) else None)):
         return clarify(d,['Как в самом материале обозначить условность модели?'])
-    goal=d['goal'];primary,beats,proof=ROUTES[goal]
+    d.setdefault('discovery',{})
     task=infer(d)
+    pending,choice=decision(d,old,task,blender_plan(d),digest)
+    if pending is not None:return pending
+    result=_plan(d,baseline(old),task)
+    result['workflow']=choice
+    return result
+
+def _plan(d,prev,task):
+    goal=d['goal'];primary,beats,proof=ROUTES[goal]
     causal=task=='mechanism'
     domain=roles(d)
     def develop(issues):
         # Problems owned by the crew. Never bounce missing research/geometry to a novice.
         intake=copy.deepcopy(d['intake'])
         pending=['researcher','mechanism-analyst','screenwriter','cinematographer'] if causal else ['screenwriter','cinematographer']
-        return dict(state='develop',policy='4.3',request_id=intake['request_id'],intake=intake,
+        return dict(state='develop',policy='4.4',request_id=intake['request_id'],intake=intake,
              intake_hash=digest(intake),discovery=copy.deepcopy(d.get('discovery',{})),intent_type=task,
              internal_work=issues,load=pending,planned_modules=pending,production_allowed=False,
              blender_choice=intake['blender'],blender_status='plan_only',frame_count=0,external_calls=0,calls=0,
@@ -280,7 +308,6 @@ def route(b,old=None):
     seconds=d.get('seconds',float(total) if shots else 15)
     require(isinstance(seconds,(int,float)) and math.isfinite(seconds) and seconds>0,'duration')
     require(not shots or total==Fraction(str(seconds)),'duration mismatch')
-    prev=old if old and old.get('state') in ('final','preview') else {}
     camera_answer=digest(d['intake']['answers']['camera'])
     camera_hash=digest([d.get('camera'),d.get('spaces'),[[s['id'],s['camera_plan'].get('camera'),s['camera_plan'].get('spaces')] for s in shots]])
     if (working and prev.get('camera_hash')==camera_hash and prev.get('camera_answer_hash')!=camera_answer
@@ -313,7 +340,7 @@ def route(b,old=None):
                   camera_answer_hash=camera_answer,camera_hash=camera_hash,camera_equivalence=d.get('camera_equivalence'),
                   evidence_kind=evidence,content_module=primary,
                   operator=[dict(id=q['id'],**{k:q['camera_plan'][k] for k in ('move','control','owner','executor','reason')}) for q in shots],
-                  policy='4.3',intent_hash=intent_hash,staging_hash=staging_hash,intent_type=task,intent_equivalence=d.get('intent_equivalence'),production_allowed=working and not blocked,
+                  policy='4.4',intent_hash=intent_hash,staging_hash=staging_hash,intent_type=task,intent_equivalence=d.get('intent_equivalence'),production_allowed=working and not blocked,
                   blender_choice=d['intake']['blender'],blender_status=engine,
                   execution_log=[],planned_modules=list(result['load']))
     if d.get('scene_sha256'):result['scene_sha256']=d['scene_sha256']
@@ -353,7 +380,7 @@ def main():
     r=route(read(p.brief),read(p.previous) if p.previous else None)
     data=json.dumps(r,ensure_ascii=False,allow_nan=False,indent=2)
     with p.new.open('x',encoding='utf-8') as fp:fp.write(data+'\n')
-    print(json.dumps({k:r[k] for k in ('state','missing','primary','load','frame_count','refresh','reassemble','request_id','blender_status','production_allowed','internal_work','questions') if k in r},ensure_ascii=False))
+    print(json.dumps({k:r[k] for k in ('state','missing','primary','load','frame_count','refresh','reassemble','request_id','blender_status','production_allowed','internal_work','questions','options','diagram','diagram_hash') if k in r},ensure_ascii=False))
 if __name__=='__main__':
     try:main()
     except (ValueError,TypeError,KeyError,OSError,ZeroDivisionError,AttributeError) as e:sys.exit(str(e))

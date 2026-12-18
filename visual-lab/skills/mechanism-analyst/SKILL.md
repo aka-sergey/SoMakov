@@ -1,11 +1,11 @@
 ---
 name: mechanism-analyst
-description: "Visual Lab 4.3. Develop visual explanations of causes, systems and mechanisms in any domain. Test competing accounts against observable changes before directing a sequence. Анализ причин и наглядное объяснение принципа."
+description: "Visual Lab 4.4. Develop visual explanations of causes, systems and mechanisms in any domain. Test competing accounts against observable changes before directing a sequence. Анализ причин и наглядное объяснение принципа."
 ---
 
-## Visual Lab 4.3 · mandatory handoff
+## Visual Lab 4.4 · mandatory handoff
 
-For each new visual task, restart or user edit, including one letter, return to Director for the full single-message interview before project work. Ask what the viewer must actually see. Include per-scene camera options, delegation and the independent “Использовать Blender?” choice. Wait for a real current reply before research, scripts, probes, production, delegation or spending. Stop on pause. A discussion or critique does not start production. Keep the same request and decisions during revisions internal to the job. Announce real module switches and log results. No paid work, publication or sending private assets without authorization.
+For each new visual task, restart or user edit, including one letter, return to Director for the full single-message interview before project work. Ask what the viewer must actually see. Include per-scene camera options, delegation and the independent “Использовать Blender?” choice. Wait for a real current reply before research, scripts, probes, production, delegation or spending. Before project work, follow [Director’s route choice](../director/references/interview.md#схема-перед-работой) once per request. Skip proceeds directly. Show waits for edits or start. Keep that decision across handoffs. Stop on pause. A discussion or critique does not start production. Keep the same request and decisions during revisions internal to the job. Announce real module switches and log results. No paid work, publication or sending private assets without authorization.
 
 # Mechanism Analyst
 

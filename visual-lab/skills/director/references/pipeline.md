@@ -1,4 +1,4 @@
-# Visual Lab 4.3 · From conversation to visible evidence
+# Visual Lab 4.4 · From conversation to visible evidence
 
 Read [interview.md](interview.md) first. For every new visual assignment or independent revision give the single comprehensive interview before project work. Ask about Blender separately, even for delegated camera choices. Include a short list of named scenes, appropriate ways of filming each in plain language and what changes if a scene is omitted. Permit omission, addition, reordering, free descriptions, individual locks and delegation. Never load a scene or run a tool to generate that first form. Wait for a current human answer. A stop takes effect immediately.
 
@@ -22,7 +22,14 @@ python3 director/scripts/direct.py BRIEF.json STATE.json --previous PRIOR.json
 
 - **ask** means no current answer or stale interview. Show the complete form. The machine-readable scene_menu, when present, suggests choices from a supplied outline. Tailor them to the story in dialogue.
 - **clarify** preserves the current answer. Both blocked states have zero frames, no production timeline and no permission to work. Return only consequential questions to the user. Fill missing technical inputs from already established facts or a defensible declared model. Never ask the user to encode keys. If geometry must be inspected after an answered interview, use a plan-only research step first and keep production closed.
+- **offer** asks once about the in-chat route. **diagram** displays it and waits. Both block research and production. Keep the same brief and pass the latest state via `--previous`. No response, a different request ID or a stale diagram cannot start the job.
 - **plan** is writing or planning only. **preview** and **final** are production scopes. Check production_allowed. Explain the current treatment, then proceed in scope without another sign-off. The planned load list and external_calls of the local parser are neither a usage log nor financial authorization.
+
+## Route choice in 4.4
+
+Use the full normalized brief at every call. Omit top-level `workflow` until the user decides. Supply `{"request_id":"current-id","choice":"skip"}` only for an explicit skip, or `choice: "show"` for a preview. The ID must equal `intake.request_id`. Keep the original interview response intact. Put the route reply outside the intake. The helper does not authenticate a user's message.
+
+On show, [SeeCode](../../seecode/scripts/route_preview.py) returns a small flowchart and its Mermaid text. Show only the numbered diagram in chat. Localize the wording and shorten long answers to useful actions. Preserve user locks, selected engine, intended format and success test. Do not execute the proposed work. For a correction update the actual answers, scenes and applicable controls, then show again. State the change in one line if it is hidden by a shortened label. On explicit start pass `choice: "start"` with the exact `diagram_hash` of the displayed state in `workflow`. Pass that state via `--previous`. A changed brief needs a fresh diagram. After resolving the choice, omit the transient command and carry the last returned state through internal development. Further independent edits start with a fresh ID. Neither choice grants any new spending, engine or publication rights.
 
 ## What changes because of the reply
 
@@ -92,7 +99,7 @@ Rebuild only changed camera and image dependencies and affected continuous joins
 
 ## Run and account for the selected work
 
-Start after a real answered brief. Use the same command directory as above. Read the next role and retrieve its packet before doing the work. For a named return append the planned module name to packet. Use enter, then done with the result, or failed with a specific cause, as described in interview.md. A packet reads the installed instructions and links them to the task. Loading alone creates no completion record. Dependencies can require a different order or another pass. For example, compile the camera track before baking the staged scene. At a revision, verify any reused work on its current input before recording it again.
+Start after a real answered brief and a resolved route choice. Use the same command directory as above. Read the next role and retrieve its packet before doing the work. For a named return append the planned module name to packet. Use enter, then done with the result, or failed with a specific cause, as described in interview.md. A packet reads the installed instructions and links them to the task. Loading alone creates no completion record. Dependencies can require a different order or another pass. For example, compile the camera track before baking the staged scene. At a revision, verify any reused work on its current input before recording it again.
 
 ~~~sh
 python3 director/scripts/activity.py STATE.json RUN.jsonl next

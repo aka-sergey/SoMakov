@@ -7,9 +7,9 @@ metadata:
   integration: "Visual Lab 4"
 ---
 
-## Visual Lab 4.3 · mandatory handoff
+## Visual Lab 4.4 · mandatory handoff
 
-Every new visual assignment, restart or user edit, even one word, starts with Director’s full questionnaire in one message. Ask what the viewer must actually see. Offer camera control or delegation per scene and ask “Использовать Blender?” independently. Without a real reply to this request, return to Director and wait before research, scripts, probes, delegation, spending or production. During handoffs keep the current request ID and answers. Clarify only consequential choices, respect manual directions and proceed without another sign-off once resolved. Stop immediately on pause. Discussion and status alone start no work.
+Every new visual assignment, restart or user edit, even one word, starts with Director’s full questionnaire in one message. Ask what the viewer must actually see. Offer camera control or delegation per scene and ask “Использовать Blender?” independently. Without a real reply to this request, return to Director and wait before research, scripts, probes, delegation, spending or production. During handoffs keep the current request ID and answers. Clarify only consequential choices and respect manual directions. Before project work, follow [Director’s route choice](../director/references/interview.md#схема-перед-работой) once per request. Skip proceeds directly. Show waits for edits or start. Keep that decision across handoffs. Stop immediately on pause. Discussion and status alone start no work.
 
 For explanations, have researcher check evidence and mechanism-analyst distinguish cause from observation before staging the camera or producing assets. Announce each actual switch in chat with its purpose. Record what ran and what it established. A planned route proves no execution.
 
@@ -20,6 +20,10 @@ For a hidden rule, trace a single input through the actual condition to the obse
 Write a **compact JSON spec**. Scripts handle layout, styling, motion, checks and export. Leave SVG and HTML generation to the renderer. Inspect the actual rendered view with Visual QA.
 
 `SC` = `node <this skill's folder>/scripts/seecode.mjs`; each command prints one JSON line.
+
+## In-chat route for Director
+
+For the optional post-interview diagram only, use [route_preview.py](scripts/route_preview.py) or its compact flowchart format inline. Keep one path with 4–6 numbered actions and show it as native Mermaid in the conversation. Use a short numbered list if diagrams cannot display. This is part of the current interview, never a new project. No extra form, file export, website, tool probe or charge. Stop here until the user chooses or edits. Standalone diagram jobs use the normal process below.
 
 ## 0. Continue the conversation
 Reuse Director decisions. Preserve the confirmed audience, language and route. Infer only delegated choices. Use the shared interview, no separate settings form. Use existing project preferences or local defaults. Change saved settings only if asked. Use a compact storyboard for plan-only requests. Choose construction, cad or teardown when actual dimensions, physical movement or a native 3D kit matter. Use researcher records for uncertain labels and evidence.

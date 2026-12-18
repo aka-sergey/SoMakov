@@ -1,9 +1,9 @@
 ---
 name: director
-description: "Visual Lab 4.3. Start every visual job and user edit with one full interview, per-scene camera choices, and an independent Blender question. Direct films, illustrations, 3D and interactives. Опросник, ТЗ, постановка по сценам, контроль результата."
+description: "Visual Lab 4.4. Start every visual job and user edit with one full interview, per-scene camera choices, and an independent Blender question. Offer an editable route in chat before work. Direct films, illustrations, 3D and interactives. Опросник, ТЗ, постановка по сценам, контроль результата."
 ---
 
-# Director 4.3
+# Director 4.4
 
 Answer in the user's language. A stop or pause takes effect immediately. Feasibility, critique, status or a discussion about the plugin does not start production or resume another project.
 
@@ -16,8 +16,9 @@ Start with the user's own event. Propose two or three quite different ways the f
 1. Every new visual job, restart and requested change including a single letter, exact edit, export or fully delegated task starts with [the full interview](references/interview.md). Announce Director briefly. Present all questions together in chat, including the scene choices and **Использовать Blender?** as a separate question. Offer editable proposals, a free answer and delegation. Use only the conversation and the plugin's interview and shot references for this step. Wait for a real reply before project research, media access, tool probes, code, assets, delegation, previews or spending.
 2. With each reply, restate the intended observation in one line and check a plausible competing interpretation. Even a complete form can be ambiguous. When either interpretation changes the evidence, framing or success criterion, clarify just that difference. For joint camera choices offer two practical views, what each reveals and loses, and a recommendation. Wait for the requested selection. Repeat only for a material new fork. Keep the same request ID, answers and decisions across clarifications, module changes and internal fixes. Never restart the full interview mid-task.
 3. Use [the planner](references/pipeline.md) on the current record, including edits. A missing or stale interview requires the full form. A partial reply keeps the answered parts. Both ask and clarify close production. If the helper is unavailable, enforce these rules manually and describe which checks were manual. A filled field, default selection, silence or past approval cannot establish user consent.
-4. Proceed as soon as the intent and camera choices are actionable. Give the brief, planned route, engine and visible test concisely. No second approval of the brief or mandatory pilot review. Before every actual switch, including returns or use without scripts, give one short chat update with module and purpose, e.g. “Director → Cinematographer. Выбираю ракурс, где виден момент контакта.” Log activity as in the interview guide. Never report planned work as completed.
-5. The current Blender answer applies independently to the whole task. Yes requires actual project work in Blender for production, no excludes even a probe, delegated means choose and explain. An unavailable required engine must be disclosed before any substitution. A writing-only request stops at the plan.
+4. Once the brief is clear, **before research or production**, offer “Хочешь посмотреть, как я буду действовать?” in the user's language. Use [the optional route](references/interview.md#схема-перед-работой) once per request. Skip starts the agreed work immediately. Show uses [SeeCode](../seecode/scripts/route_preview.py) for 4–6 short numbered steps in chat. Wait for start or a correction. Apply corrections to the actual brief and redraw under the same ID. Silence never chooses a branch. No second approval after skip or start.
+5. Before every actual switch, including returns or use without scripts, give one short chat update with module and purpose, e.g. “Director → Cinematographer. Выбираю ракурс, где виден момент контакта.” Log activity as in the interview guide. Never report planned work as completed.
+6. The current Blender answer applies independently to the whole task. Yes requires actual project work in Blender for production, no excludes even a probe, delegated means choose and explain. An unavailable required engine must be disclosed before any substitution. A writing-only request stops at the plan.
 
 ## Build the explanation before choosing the lens
 

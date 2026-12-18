@@ -74,7 +74,7 @@ def latest(rows,state):
     hits={}
     for row in rows:
         role=row['module']
-        if state.get('policy')=='4.3':
+        if state.get('policy') in ('4.3','4.4'):
             if row.get('revision')!=fingerprint:continue
             if row.get('skill_sha256')!=checksum(module_file(role)):continue
         if row.get('event')=='done':hits[role]=row
@@ -101,9 +101,13 @@ def run(args=None):
     subs.add_parser('packet').add_argument('module',nargs='?')
     a=parser.parse_args(args)
     d=json.loads(a.state.read_text(encoding='utf-8'))
-    require(d.get('policy') in ('4.1','4.2','4.3') and d.get('state') in ('develop','plan','preview','final')
+    require(d.get('policy') in ('4.1','4.2','4.3','4.4') and d.get('state') in ('develop','plan','preview','final')
             and (d.get('production_allowed') or d.get('state') in ('develop','plan'))
             and d.get('request_id') and d.get('intake_hash'), 'current answered interview required')
+    if d.get('policy')=='4.4':
+        choice=d.get('workflow') or {}
+        require(choice.get('request_id')==d['request_id'] and (choice.get('choice')=='skip' or
+                (choice.get('choice')=='start' and choice.get('diagram_hash'))), 'route choice missing')
     require(a.state.resolve()!=a.journal.resolve() and not a.journal.is_symlink(),'use a separate local journal')
     rows=read_log(a.journal,d)
     active=rows[-1]['module'] if rows and rows[-1]['event']=='enter' else None
@@ -141,7 +145,7 @@ def run(args=None):
         require(not active,'finish the active module first')
         require(a.module=='director' or a.module in d['load'],'module is outside this route')
         row['module']=a.module
-        if d.get('policy')=='4.3':
+        if d.get('policy') in ('4.3','4.4'):
             entry=module_file(a.module)
             require(entry.parent.parent==Path(__file__).resolve().parents[2] and entry.is_file(),'unavailable skill')
             row['skill_sha256']=checksum(entry)
@@ -154,7 +158,7 @@ def run(args=None):
             if a.event=='done':require(row['skill_sha256']==checksum(module_file(active)),'role changed, repeat step')
         if a.event=='done':
             evidence(a,d,row)
-    if d.get('policy')=='4.3':row['revision']=fingerprint
+    if d.get('policy') in ('4.3','4.4'):row['revision']=fingerprint
     with a.journal.open('a',encoding='utf-8') as stream:
         stream.write(json.dumps(row,ensure_ascii=False)+'\n')
     return row

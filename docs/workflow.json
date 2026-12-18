@@ -1,0 +1,35 @@
+{
+  "type": "flowchart",
+  "lang": "ru",
+  "dir": "TB",
+  "eyebrow": "VISUAL LAB   /   4.4",
+  "title": "От идеи до результата",
+  "legend": false,
+  "skin": "light",
+  "motion": "none",
+  "fonts": "system",
+  "subtitle": "После опросника можно изменить план в чате или сразу перейти к работе. Для объяснений сверяем факты. Перед выдачей открываем и проверяем файл.",
+  "nodes": [
+    {"id": "task", "label": "Ваша идея", "shape": "terminal", "icon": "chat", "row": 0, "col": 0},
+    {"id": "ask", "label": "Полный опросник", "sub": "Цель, сцены, формат", "row": 0, "col": 1},
+    {"id": "route", "label": "Показать план?", "shape": "decision", "row": 1, "col": 1},
+    {"id": "edit", "label": "Схема в чате", "sub": "Можно изменить шаги", "row": 1, "col": 2},
+    {"id": "crew", "label": "Выбираем роли", "sub": "Кто за что отвечает", "row": 2, "col": 1},
+    {"id": "make", "label": "Создаём проект", "sub": "Blender по желанию", "row": 3, "col": 1},
+    {"id": "check", "label": "Всё работает?", "shape": "decision", "row": 4, "col": 1},
+    {"id": "refine", "label": "Вносим правки", "sub": "Повторяем проверку", "row": 4, "col": 0},
+    {"id": "give", "label": "Готовый файл", "shape": "terminal", "icon": "check", "focal": true, "row": 4, "col": 2}
+  ],
+  "edges": [
+    ["task", "ask", "", "primary"],
+    ["ask", "route", "", "primary"],
+    ["route", "edit", "Да"],
+    ["edit", "crew", "С учётом правок"],
+    ["route", "crew", "Нет", "primary"],
+    ["crew", "make", "Если нужно, ищем факты", "primary"],
+    ["make", "check", "Открываем файл", "primary"],
+    ["check", "refine", "Нет"],
+    ["refine", "make", "", "return"],
+    ["check", "give", "Да", "primary"]
+  ]
+}
